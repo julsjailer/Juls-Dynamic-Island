@@ -67,6 +67,33 @@ jobs:
           echo "Gradle build failed after 3 attempts."
           exit 1
 
+      - name: Apply explicit APK v1 and v2 signing
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="app/build/outputs/apk/release/app-release.apk"
+          KEYSTORE="$HOME/.android/debug.keystore"
+          mkdir -p "$HOME/.android"
+          if [ ! -s "$KEYSTORE" ]; then
+            keytool -genkeypair -v \
+              -keystore "$KEYSTORE" \
+              -storepass android \
+              -alias androiddebugkey \
+              -keypass android \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=Android Debug,O=Android,C=US"
+          fi
+          apksigner sign \
+            --ks "$KEYSTORE" \
+            --ks-key-alias androiddebugkey \
+            --ks-pass pass:android \
+            --key-pass pass:android \
+            --v1-signing-enabled true \
+            --v2-signing-enabled true \
+            --out "${APK}.signed" \
+            "$APK"
+          mv "${APK}.signed" "$APK"
+
       - name: Verify APK structure, package and both signatures
         shell: bash
         run: |
@@ -78,7 +105,7 @@ jobs:
           echo "$SIGNATURE_REPORT"
           echo "$SIGNATURE_REPORT" | grep -F "Verified using v1 scheme (JAR signing): true"
           echo "$SIGNATURE_REPORT" | grep -F "Verified using v2 scheme (APK Signature Scheme v2): true"
-          "${ANDROID_HOME}/build-tools/36.0.0/aapt" dump badging "$APK" | grep -E "^package: name='com.juls.dynamicisland' versionCode='2' versionName='0.1.1'"
+          "${ANDROID_HOME}/build-tools/36.0.0/aapt" dump badging "$APK" | grep -E "^package: name='com.juls.dynamicisland' versionCode='3' versionName='0.1.2'"
           echo "APK size:"
           du -h "$APK"
           echo "APK SHA-256:"
@@ -97,8 +124,8 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
-          tag_name: v0.1.1-preview.${{ github.run_number }}
-          name: Juls Dynamic Island v0.1.1-preview.${{ github.run_number }}
+          tag_name: v0.1.2-preview.${{ github.run_number }}
+          name: Juls Dynamic Island v0.1.2-preview.${{ github.run_number }}
           prerelease: true
           generate_release_notes: true
           files: app/build/outputs/apk/release/app-release.apk
