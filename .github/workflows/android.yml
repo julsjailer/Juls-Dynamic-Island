@@ -83,7 +83,7 @@ jobs:
               -keyalg RSA -keysize 2048 -validity 10000 \
               -dname "CN=Android Debug,O=Android,C=US"
           fi
-          apksigner sign \
+          "${ANDROID_HOME}/build-tools/36.0.0/apksigner" sign \
             --ks "$KEYSTORE" \
             --ks-key-alias androiddebugkey \
             --ks-pass pass:android \
