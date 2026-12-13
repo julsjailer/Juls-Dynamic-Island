@@ -12,13 +12,12 @@ android {
         applicationId = "com.juls.dynamicisland"
         minSdk = 29
         targetSdk = 36
-        versionCode = 2
-        versionName = "0.1.1"
+        versionCode = 3
+        versionName = "0.1.2"
     }
 
     signingConfigs {
         getByName("debug") {
-            // Keep both signature schemes for compatibility with older OEM installers.
             enableV1Signing = true
             enableV2Signing = true
         }
