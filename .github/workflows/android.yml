@@ -50,12 +50,12 @@ jobs:
         with:
           gradle-version: "8.13"
 
-      - name: Build debug APK (retry transient repository errors)
+      - name: Build release APK (retry transient repository errors)
         shell: bash
         run: |
           for attempt in 1 2 3; do
             echo "Gradle build attempt ${attempt}/3"
-            if gradle --no-daemon --stacktrace assembleDebug; then
+            if gradle --no-daemon --stacktrace assembleRelease; then
               exit 0
             fi
             if [ "$attempt" -lt 3 ]; then
@@ -67,25 +67,28 @@ jobs:
           echo "Gradle build failed after 3 attempts."
           exit 1
 
-      - name: Verify APK structure, package and signature
+      - name: Verify APK structure, package and both signatures
         shell: bash
         run: |
           set -euo pipefail
-          APK="app/build/outputs/apk/debug/app-debug.apk"
+          APK="app/build/outputs/apk/release/app-release.apk"
           test -s "$APK"
           unzip -t "$APK"
-          "${ANDROID_HOME}/build-tools/36.0.0/apksigner" verify --verbose --print-certs "$APK"
-          "${ANDROID_HOME}/build-tools/36.0.0/aapt" dump badging "$APK" | grep -E "^package: name='com.juls.dynamicisland' versionCode='1' versionName='0.1.0'"
+          SIGNATURE_REPORT="$("${ANDROID_HOME}/build-tools/36.0.0/apksigner" verify --verbose --print-certs "$APK")"
+          echo "$SIGNATURE_REPORT"
+          echo "$SIGNATURE_REPORT" | grep -F "Verified using v1 scheme (JAR signing): true"
+          echo "$SIGNATURE_REPORT" | grep -F "Verified using v2 scheme (APK Signature Scheme v2): true"
+          "${ANDROID_HOME}/build-tools/36.0.0/aapt" dump badging "$APK" | grep -E "^package: name='com.juls.dynamicisland' versionCode='2' versionName='0.1.1'"
           echo "APK size:"
           du -h "$APK"
           echo "APK SHA-256:"
           sha256sum "$APK"
 
-      - name: Upload debug APK
+      - name: Upload release APK
         uses: actions/upload-artifact@v4
         with:
-          name: Juls-Dynamic-Island-debug
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: Juls-Dynamic-Island-installable-preview
+          path: app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: 14
 
@@ -94,9 +97,9 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
-          tag_name: v0.1.0-preview.${{ github.run_number }}
-          name: Juls Dynamic Island v0.1.0-preview.${{ github.run_number }}
+          tag_name: v0.1.1-preview.${{ github.run_number }}
+          name: Juls Dynamic Island v0.1.1-preview.${{ github.run_number }}
           prerelease: true
           generate_release_notes: true
-          files: app/build/outputs/apk/debug/app-debug.apk
+          files: app/build/outputs/apk/release/app-release.apk
           fail_on_unmatched_files: true
