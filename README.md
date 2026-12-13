@@ -6,7 +6,7 @@ Aplicación Android nativa inspirada en la experiencia Dynamic Island: una cáps
 
 ## Estado
 
-**Fase inicial — estructura del proyecto.** La primera entrega prepara la base Android y la compilación automática. Las integraciones con notificaciones, llamadas, multimedia y servicios del sistema se añadirán por etapas, con permisos explícitos y pruebas en dispositivos.
+**Fase 0.1 — base Android y modelo común.** La aplicación ya cuenta con una pantalla de demostración en Compose, una configuración inicial de compilación y un modelo de dominio compartido (`IslandActivity` / `IslandActivityType`) para representar actividades. La cápsula todavía no es una superposición global y los controles multimedia son demostrativos. Las integraciones reales se incorporarán por etapas, con permisos explícitos y pruebas en dispositivos.
 
 ## Tecnologías
 
