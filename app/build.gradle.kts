@@ -11,9 +11,9 @@ android {
     defaultConfig {
         applicationId = "com.juls.dynamicisland"
         minSdk = 29
-        targetSdk = 36
-        versionCode = 3
-        versionName = "0.1.2"
+        targetSdk = 35
+        versionCode = 4
+        versionName = "0.1.3"
     }
 
     signingConfigs {
@@ -30,6 +30,8 @@ android {
         getByName("release") {
             isMinifyEnabled = false
             isShrinkResources = false
+            // Preview builds use the persistent CI debug keystore restored by Actions cache.
+            // Do not replace this with a newly generated key on every run.
             signingConfig = signingConfigs.getByName("debug")
         }
     }
