@@ -7,7 +7,6 @@ on:
     branches: [main]
   workflow_dispatch:
 
-# Avoid parallel Gradle builds that can trigger Maven Central rate limits.
 concurrency:
   group: android-${{ github.ref }}
   cancel-in-progress: true
@@ -30,7 +29,6 @@ jobs:
 
       - name: Locate Android SDK tools
         run: |
-          echo "ANDROID_HOME=${ANDROID_HOME}"
           SDKMANAGER="${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager"
           if [ ! -x "$SDKMANAGER" ]; then
             SDKMANAGER="$(find "${ANDROID_HOME}/cmdline-tools" -type f -name sdkmanager -print -quit)"
@@ -62,18 +60,32 @@ jobs:
             fi
             if [ "$attempt" -lt 3 ]; then
               wait_seconds=$((attempt * 30))
-              echo "Build failed; retrying in ${wait_seconds}s (may recover from Maven Central HTTP 429 limits)."
+              echo "Build failed; retrying in ${wait_seconds}s."
               sleep "$wait_seconds"
             fi
           done
           echo "Gradle build failed after 3 attempts."
           exit 1
 
+      - name: Verify APK structure, package and signature
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="app/build/outputs/apk/debug/app-debug.apk"
+          test -s "$APK"
+          unzip -t "$APK"
+          "${ANDROID_HOME}/build-tools/36.0.0/apksigner" verify --verbose --print-certs "$APK"
+          "${ANDROID_HOME}/build-tools/36.0.0/aapt" dump badging "$APK" | grep -E "^package: name='com.juls.dynamicisland' versionCode='1' versionName='0.1.0'"
+          echo "APK size:"
+          du -h "$APK"
+          echo "APK SHA-256:"
+          sha256sum "$APK"
+
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
           name: Juls-Dynamic-Island-debug
-          path: app/build/outputs/apk/debug/*.apk
+          path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
 
@@ -86,5 +98,5 @@ jobs:
           name: Juls Dynamic Island v0.1.0-preview.${{ github.run_number }}
           prerelease: true
           generate_release_notes: true
-          files: app/build/outputs/apk/debug/*.apk
+          files: app/build/outputs/apk/debug/app-debug.apk
           fail_on_unmatched_files: true
