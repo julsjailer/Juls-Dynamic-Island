@@ -2,7 +2,7 @@
 
 Aplicación Android nativa inspirada en la experiencia Dynamic Island: una cápsula interactiva, configurable y extensible para mostrar actividades y controles del teléfono.
 
-> Proyecto independiente. No es una copia ni una redistribución del código de Arusaky/Dynamic-Island-. La implementación se desarrollará desde cero, tomando como referencia únicamente las categorías de funciones observadas y respetando las licencias de terceros.
+> Proyecto independiente. La implementación se desarrollará desde cero, tomando como referencia únicamente las categorías de funciones observadas y respetando las licencias de terceros.
 
 ## Estado
 
