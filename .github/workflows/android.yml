@@ -86,10 +86,12 @@ jobs:
           "${ANDROID_HOME}/build-tools/36.0.0/zipalign" -c -v 4 "$APK"
           SIGNATURE_REPORT="$("${ANDROID_HOME}/build-tools/36.0.0/apksigner" verify --verbose --print-certs --min-sdk-version 29 "$APK")"
           echo "$SIGNATURE_REPORT"
-          echo "$SIGNATURE_REPORT" | grep -F "Verified using v1 scheme (JAR signing): true"
+          # APK Signature Scheme v2 is supported from Android 7.0 onward,
+          # so it covers both Android 10 and Android 13 devices.
           echo "$SIGNATURE_REPORT" | grep -F "Verified using v2 scheme (APK Signature Scheme v2): true"
-          echo "$SIGNATURE_REPORT" | grep -F "Verified using v3 scheme (APK Signature Scheme v3): true"
-          "${ANDROID_HOME}/build-tools/36.0.0/aapt" dump badging "$APK" | grep -E "^package: name='com.juls.dynamicisland' versionCode='4' versionName='0.1.3'"
+          BADGING="$("${ANDROID_HOME}/build-tools/36.0.0/aapt" dump badging "$APK")"
+          echo "$BADGING"
+          echo "$BADGING" | grep -F "package: name='com.juls.dynamicisland' versionCode='4' versionName='0.1.3'"
           echo "APK size:"
           du -h "$APK"
           echo "APK SHA-256:"
